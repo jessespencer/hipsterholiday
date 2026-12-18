@@ -1,9 +1,9 @@
 ---
-// Home: the countdown to the next party, this year's invite, and the archive of past years.
+// Home: the countdown to the next party and the archive. Until a browser enters
+// Santa's secret key, it's only the countdown and the key form (see GateGuard).
 import Base from '../layouts/Base.astro';
 import TopNav from '../components/TopNav.astro';
 import Countdown from '../components/Countdown.astro';
-import ThisYear from '../components/ThisYear.astro';
 import InviteGallery from '../components/InviteGallery.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { event } from '../data/event';
@@ -14,7 +14,6 @@ const invite = `/${event.year}/`;
     <TopNav />
     <main>
         <Countdown invite={{ href: invite, year: event.year }} />
-        <ThisYear />
         <InviteGallery />
     </main>
     <SiteFooter />

@@ -1,6 +1,6 @@
 ---
 // Fixed top navigation, the same on every page: the brand goes home, then this
-// year's invite, the archive, and RSVP. A small underline marks where you are.
+// year's invite and the archive. A small underline marks where you are.
 // Transparent over the hero, solid once you scroll.
 import { event } from '../data/event';
 
@@ -12,15 +12,14 @@ const shortYear = `’${String(event.year).slice(-2)}`;
 ---
 <header class="topnav" data-topnav>
     <a href="/" class="brand" aria-label="Hipster Holiday: home"><span class="brand-full">Hipster <em class="brand-accent">Holiday</em></span><span class="brand-short" aria-hidden="true">H<em class="brand-accent">H</em></span></a>
-    <nav class="links" aria-label="Site">
-        <a href={invite} class="link this-year" aria-current={onInvite ? 'page' : undefined} data-watch={onHome ? 'this-year' : undefined} aria-label={`This year: ${event.year}`}>
+    <nav class="links" aria-label="Site" data-gated>
+        <a href={invite} class="link this-year" aria-current={onInvite ? 'page' : undefined} aria-label={`This year: ${event.year}`}>
             <span class="this-label">This Year</span>
             <span class="yr" aria-hidden="true">{shortYear}</span>
             <span class="yr-full" aria-hidden="true">{event.year}</span>
         </a>
         <span class="divider" aria-hidden="true"></span>
         <a href="/#archive" class="link" data-watch={onHome ? 'archive' : undefined}>Archive</a>
-        <a href={`${invite}#rsvp`} class="link link-cta">RSVP</a>
     </nav>
 </header>
 
@@ -32,7 +31,7 @@ const shortYear = `’${String(event.year).slice(-2)}`;
         update();
     }
 
-    // On home, "This Year" and "Archive" are marked while their sections are on screen
+    // On home, "Archive" is marked while their sections are on screen
     document.querySelectorAll<HTMLElement>('[data-watch]').forEach((link) => {
         const section = document.getElementById(link.dataset.watch!);
         if (!section) return;
@@ -115,7 +114,7 @@ const shortYear = `’${String(event.year).slice(-2)}`;
     }
 
     /* You are here: a short accent underline (letter-spacing leaves a trailing gap, so trim it) */
-    .link:not(.link-cta)::after {
+    .link::after {
         content: '';
         position: absolute;
         left: 0;
@@ -175,21 +174,6 @@ const shortYear = `’${String(event.year).slice(-2)}`;
         background: color-mix(in srgb, var(--text-primary, #ede4d4) 22%, transparent);
     }
 
-    .link-cta {
-        padding: 9px 18px;
-        border-radius: 100px;
-        background: var(--gold, #d4a853);
-        color: var(--on-gold, #1a120b);
-        font-weight: 600;
-        transition: background 0.25s ease, transform 0.25s ease;
-    }
-
-    .link-cta:hover,
-    .link-cta:focus-visible {
-        background: var(--gold-hover, #e2bb6c);
-        color: var(--on-gold, #1a120b);
-    }
-
     @media (max-width: 480px) {
         .brand {
             font-size: 15px;
@@ -200,12 +184,8 @@ const shortYear = `’${String(event.year).slice(-2)}`;
             letter-spacing: 1.8px;
         }
 
-        .link:not(.link-cta)::after {
+        .link::after {
             right: 1.8px;
-        }
-
-        .link-cta {
-            padding: 8px 13px;
         }
 
         .links {
