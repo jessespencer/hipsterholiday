@@ -55,6 +55,10 @@
 
     function updateCountdown() {
         const { eventDate, year, day } = getNextEventDate();
+        // Any title showing the party's year (home's) follows the countdown
+        document.querySelectorAll('[data-party-year]').forEach((el) => {
+            if (el.textContent !== String(year)) el.textContent = String(year);
+        });
         const now = new Date();
         const diff = eventDate.getTime() - now.getTime();
 
