@@ -43,10 +43,3 @@ Astro + React, static output, GitHub Pages. No Tailwind — scoped CSS in Astro 
 2. Build the year's themed hero (`src/components/HeroYYYY.astro`, keep `id="countdown-hero"` and use `CountdownTimer`) and render it in `src/pages/YYYY/index.astro` with the details, RSVP and a `YYYY/hipster-holiday.ics.ts`; save the invite to `public/invites/`
 3. Update `src/data/event.ts` (year, date, details copy; home links to `/{year}/` from it) and start a fresh RSVP sheet tab if wanted
 4. After the event, add that year (with `link: "/YYYY/"`) to the top of the `invites` array in `InviteGallery.astro`
-
-## Previews and links
-
-Whenever I ask for a link, a preview, or to run the dev stack, end with a real clickable URL I can open in Chrome, not just "it's running on localhost":
-
-- On my own machine: start `npm run dev` (or `npm run preview` after a build) and give the full `http://localhost:4321/...` link to the page in question.
-- In a cloud session (localhost there isn't reachable from my browser): build, then make a private claude.ai preview of the page and give its `https://claude.ai/artifact/...` link, saying what won't work in it. Or, once merged, give the live `https://hipsterholiday.com/...` link.
