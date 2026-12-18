@@ -10,13 +10,27 @@ interface Props {
     invite?: { href: string; year: number };
 }
 const { invite } = Astro.props;
+
+// The title names the party the countdown is counting to: this year's until
+// it starts (2nd Friday of December, 6 PM MST), then next year's.
+// CountdownTimer keeps [data-party-year] current in the browser after the build.
+function nextPartyYear(now = new Date()) {
+    let year = now.getUTCFullYear();
+    const start = (y: number) => {
+        const firstFriday = 1 + ((5 - new Date(Date.UTC(y, 11, 1)).getUTCDay() + 7) % 7);
+        return Date.UTC(y, 11, firstFriday + 7 + 1, 1);
+    };
+    if (now.getTime() >= start(year)) year++;
+    return year;
+}
+const partyYear = nextPartyYear();
 ---
 <div class="countdown-hero" id="countdown-hero">
     <div class="countdown-inner">
         <h1 class="title">
             <span class="kicker">The Spencer Family’s</span>
             Hipster
-            <span class="line"><em class="italic">Holiday</em>{invite && <>{' '}<span class="year">{invite.year}</span></>}</span>
+            <span class="line"><em class="italic">Holiday</em>{' '}<span class="year" data-party-year>{partyYear}</span></span>
         </h1>
 
         <span class="rule" aria-hidden="true"></span>
