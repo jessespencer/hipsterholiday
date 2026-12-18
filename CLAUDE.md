@@ -7,7 +7,7 @@ Astro + React, static output, GitHub Pages. No Tailwind — scoped CSS in Astro 
 ## Structure
 
 - `src/pages/index.astro` — home: top nav, `Countdown` hero with a button into this year's invite, the "This Year" feature, archive of past years, footer
-- `src/pages/YYYY/index.astro` — yearly invite pages; the current year's (`/2026/`) is the link texted to guests: themed hero, details, RSVP
+- `src/pages/YYYY/index.astro` — yearly invite pages; the current year's (`/2026/`) is the link texted to guests: themed hero and details (the RSVP form came off after the party; `RsvpForm.astro` is kept for next year)
 - `src/components/` — shared components (TopNav, CountdownTimer, Countdown, EventDetails, RsvpForm, InviteGallery, SiteFooter) plus the current year's themed hero (`HeroYYYY.astro`)
 - `src/data/event.ts` — the upcoming party's copy (date, location, details), calendar start/end times, and the RSVP endpoint URL
 - `src/pages/2026/hipster-holiday.ics.ts` — builds the "Add to calendar" file from `event.ts`
@@ -34,7 +34,7 @@ Astro + React, static output, GitHub Pages. No Tailwind — scoped CSS in Astro 
 - Year labels sit to the left of each card, pulled out of flow to keep cards centered
 - Never publish the home address: the site says "At the Spencer home" and guests get the address another way
 - RSVPs post (no-cors) to a Google Apps Script web app; with no `RSVP_ENDPOINT` set the form says RSVPs aren't open yet
-- Every page (home, the invite page, 2025) shares one `TopNav` of fixed landmarks: brand → home ("Hipster *Holiday*" with Holiday in the accent italic; "HH" on the smallest phones), "This Year ’YY" (just "YYYY" on phones) → the invite page, a divider, Archive → `/#archive`, RSVP → the invite page's form; an accent underline marks the current place. Labels come from `event.ts`, so the nav needs no props
+- Every page (home, the invite page, 2025) shares one `TopNav` of fixed landmarks: brand → home ("Hipster *Holiday*" with Holiday in the accent italic; "HH" on the smallest phones), "This Year ’YY" (just "YYYY" on phones) → the invite page, a divider, Archive → `/#archive` (add an RSVP link back while a year's RSVPs are open); an accent underline marks the current place. Labels come from `event.ts`, so the nav needs no props
 
 ## Yearly Workflow
 
