@@ -1,0 +1,24 @@
+---
+// Put in every page's <head>. Before anything paints it checks whether this
+// browser has entered Santa's secret key: if not, home shows only the gate
+// (html.hh-locked) and every other page bounces to home, then comes back after.
+// Mark gated parts with data-gated; gate-only parts with data-gate-only.
+import { KEY_HASH, UNLOCK_STORAGE } from '../data/gate';
+---
+<script is:inline define:vars={{ KEY_HASH, UNLOCK_STORAGE }}>
+    (function () {
+        var ok = false;
+        try { ok = localStorage.getItem(UNLOCK_STORAGE) === KEY_HASH; } catch (e) {}
+        if (ok) return;
+        var path = location.pathname;
+        if (path === '/' || path === '/index.html') {
+            document.documentElement.classList.add('hh-locked');
+        } else {
+            location.replace('/?next=' + encodeURIComponent(path + location.search + location.hash));
+        }
+    })();
+</script>
+<style is:inline>
+    .hh-locked [data-gated] { display: none !important; }
+    html:not(.hh-locked) [data-gate-only] { display: none !important; }
+</style>

@@ -12,8 +12,8 @@ const shortYear = `’${String(event.year).slice(-2)}`;
 ---
 <header class="topnav" data-topnav>
     <a href="/" class="brand" aria-label="Hipster Holiday: home"><span class="brand-full">Hipster <em class="brand-accent">Holiday</em></span><span class="brand-short" aria-hidden="true">H<em class="brand-accent">H</em></span></a>
-    <nav class="links" aria-label="Site">
-        <a href={invite} class="link this-year" aria-current={onInvite ? 'page' : undefined} data-watch={onHome ? 'this-year' : undefined} aria-label={`This year: ${event.year}`}>
+    <nav class="links" aria-label="Site" data-gated>
+        <a href={invite} class="link this-year" aria-current={onInvite ? 'page' : undefined} aria-label={`This year: ${event.year}`}>
             <span class="this-label">This Year</span>
             <span class="yr" aria-hidden="true">{shortYear}</span>
             <span class="yr-full" aria-hidden="true">{event.year}</span>
@@ -31,7 +31,7 @@ const shortYear = `’${String(event.year).slice(-2)}`;
         update();
     }
 
-    // On home, "This Year" and "Archive" are marked while their sections are on screen
+    // On home, "Archive" is marked while their sections are on screen
     document.querySelectorAll<HTMLElement>('[data-watch]').forEach((link) => {
         const section = document.getElementById(link.dataset.watch!);
         if (!section) return;

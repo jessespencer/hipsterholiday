@@ -1,9 +1,10 @@
 ---
-// The home page's header: the countdown to the next party, plus a way into
-// this year's invite and down to the archive. Set in the invite's type
+// The home page's header: the countdown to the next party. Locked, it asks for
+// Santa's secret key; once in, it offers this year's invite and the archive. Set in the invite's type
 // (Fraunces title, the countdown as type rather than boxes) so home and the
 // invite read as one site.
 import CountdownTimer from './CountdownTimer.astro';
+import { KEY_HASH, UNLOCK_STORAGE } from '../data/gate';
 
 interface Props {
     invite?: { href: string; year: number };
@@ -24,8 +25,30 @@ const { invite } = Astro.props;
             <CountdownTimer />
         </div>
 
+        <form class="gate" data-gate-only data-gate-form novalidate>
+            <label class="gate-label" for="gate-key">Santa’s secret key</label>
+            <div class="gate-row">
+                <input
+                    id="gate-key"
+                    class="gate-input"
+                    name="key"
+                    type="password"
+                    placeholder="Whisper it to the elves"
+                    autocomplete="current-password"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    required
+                />
+                <button type="submit" class="way way-main gate-btn">
+                    Enter
+                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+            </div>
+            <p class="gate-msg" role="status" aria-live="polite" data-gate-msg>Only the nice list gets in.</p>
+        </form>
+
         {invite && (
-            <nav class="ways" aria-label="Where to next">
+            <nav class="ways" aria-label="Where to next" data-gated>
                 <a href={invite.href} class="way way-main">
                     See the {invite.year} invite
                     <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -38,6 +61,50 @@ const { invite } = Astro.props;
         )}
     </div>
 </div>
+
+<script is:inline define:vars={{ KEY_HASH, UNLOCK_STORAGE }}>
+    (function () {
+        var form = document.querySelector('[data-gate-form]');
+        if (!form) return;
+        var input = form.querySelector('input');
+        var msg = form.querySelector('[data-gate-msg]');
+
+        // Must match scripts/set-key.mjs: case, spaces and punctuation don't matter
+        function normalize(s) { return s.toLowerCase().replace(/[^a-z0-9]/g, ''); }
+
+        async function sha256(s) {
+            var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+            return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+        }
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var key = normalize(input.value);
+            if (!key) { input.focus(); return; }
+            if ((await sha256(key)) !== KEY_HASH) {
+                msg.textContent = 'Nope. That’s not on Santa’s list.';
+                form.classList.remove('is-wrong');
+                void form.offsetWidth;
+                form.classList.add('is-wrong');
+                input.select();
+                return;
+            }
+            try { localStorage.setItem(UNLOCK_STORAGE, KEY_HASH); } catch (err) {}
+            msg.textContent = 'Ho ho ho. Come on in.';
+
+            // Back to the page that sent them here, if it's one of ours
+            var next = new URLSearchParams(location.search).get('next');
+            if (next && next.charAt(0) === '/' && next.charAt(1) !== '/' && next.charAt(1) !== '\\') {
+                location.replace(next);
+                return;
+            }
+            history.replaceState(null, '', '/');
+            document.documentElement.classList.remove('hh-locked');
+            var archive = document.getElementById('archive');
+            if (archive) archive.scrollIntoView({ behavior: 'smooth' });
+        });
+    })();
+</script>
 
 <style>
     .countdown-hero {
@@ -177,6 +244,80 @@ const { invite } = Astro.props;
     .way-main:focus-visible {
         background: var(--gold-hover);
         border-color: var(--gold-hover);
+    }
+
+    /* The gate: a label, then the key and "Enter" side by side in one pill */
+    .gate {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        width: 100%;
+        max-width: 440px;
+        margin-top: clamp(44px, 5vw, 64px);
+    }
+
+    .gate-label {
+        font-family: var(--font-theme);
+        font-style: italic;
+        font-weight: 600;
+        font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 48;
+        font-size: clamp(22px, 2.2vw, 28px);
+        color: var(--gold);
+    }
+
+    .gate-row {
+        display: flex;
+        width: 100%;
+        padding: 5px;
+        border-radius: 100px;
+        border: 1px solid rgba(237, 228, 212, 0.22);
+        background: rgba(237, 228, 212, 0.03);
+        transition: border-color 0.25s ease;
+    }
+
+    .gate-row:focus-within {
+        border-color: color-mix(in srgb, var(--gold) 70%, transparent);
+    }
+
+    .gate-input {
+        flex: 1;
+        min-width: 0;
+        padding: 0 18px;
+        border: 0;
+        background: transparent;
+        font-family: var(--font-body);
+        font-size: 16px;
+        letter-spacing: 0.04em;
+        color: var(--text-primary);
+        outline: none;
+    }
+
+    .gate-input::placeholder {
+        color: var(--text-dim);
+    }
+
+    .gate-btn {
+        border: 0;
+        cursor: pointer;
+    }
+
+    .gate-msg {
+        min-height: 1.4em;
+        font-family: var(--font-body);
+        font-size: 13px;
+        letter-spacing: 0.04em;
+        color: var(--text-mid);
+    }
+
+    .gate.is-wrong .gate-row {
+        border-color: #bf3a2b;
+        animation: gate-shake 0.4s ease;
+    }
+
+    @keyframes gate-shake {
+        20%, 60% { transform: translateX(-6px); }
+        40%, 80% { transform: translateX(6px); }
     }
 
     @media (max-width: 600px) {
